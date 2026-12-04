@@ -12,3 +12,10 @@
 - Updated `index.js` (line 159) to bind explicitly to `127.0.0.1` instead of all interfaces.
 - Loopback check (`127.0.0.1:3000`) returned `HTTP/1.1 200 OK` with `{"message":"ok"}` (`evidence/curl_localhost.txt`).
 - Interface IP check (`192.168.18.211:3000`) returned `Connection refused` (`evidence/curl_vm_ip_refused.txt`).
+
+### Setup Steps & Evidence Commands
+- Source Repository: Cloned Bank-Transaction-And-Loan-Processing-System-Backend into the local assessment workspace.
+- Database Import: Started the MariaDB service, created the bank database, and imported the 13-table schema and seed data from Dump20240216.sql.
+- Server Startup & Isolation: Updated index.js (line 159) to bind exclusively to 127.0.0.1 on port 3000, started the backend server, and verified the loopback socket bind.
+- Loopback Evidence Command (evidence/curl_localhost.txt): curl -i http://127.0.0.1:3000/ > evidence/curl_localhost.txt
+- Interface IP Refusal Command (evidence/curl_vm_ip_refused.txt): curl -v http://192.168.18.211:3000/ > evidence/curl_vm_ip_refused.txt 2>&1
