@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4200
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 16
+ETag: W/"10-/VnJyQBB0+b7i4NY83P42KKVWsM"
+Date: Fri, 04 Dec 2026 16:10:54 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"ok"}

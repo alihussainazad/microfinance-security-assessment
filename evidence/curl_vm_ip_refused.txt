@@ -1,0 +1,5 @@
+*   Trying 192.168.18.211:3000...
+* connect to 192.168.18.211 port 3000 from 192.168.18.211 port 32810 failed: Connection refused
+* Failed to connect to 192.168.18.211:3000 after 0 ms: Could not connect to server
+* closing connection #0
+curl: (7) Failed to connect to 192.168.18.211:3000 after 0 ms: Could not connect to server
