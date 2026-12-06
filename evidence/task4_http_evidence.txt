@@ -1,0 +1,9 @@
+=== 1. Own Account Lookup (user_id=1 -> /api/v1/transaction/pageDetails/1) ===
+{"data":[{"account_id":1000000,"saving_type":"CURRENT","branch_name":"Shanghudi","amount":"805201666.54","account_type":"ORGANIZATION"},{"account_id":1000024,"saving_type":"SAVING","branch_name":"Socos","amount":"1761054899.11","account_type":"ORGANIZATION"}]}
+
+=== 2. Overdraft Transfer Attempt (POST /api/v1/transaction/transfer, amount=900000000) ===
+HTTP/1.1 500 Internal Server Error
+{"message":"Failed to process transfer","error":"SERVER_ERROR"}
+
+=== 3. Post-Probe Balance Check (/api/v1/transaction/pageDetails/1) ===
+{"data":[{"account_id":1000000,"saving_type":"CURRENT","branch_name":"Shanghudi","amount":"805201666.54","account_type":"ORGANIZATION"},{"account_id":1000024,"saving_type":"SAVING","branch_name":"Socos","amount":"1761054899.11","account_type":"ORGANIZATION"}]}
