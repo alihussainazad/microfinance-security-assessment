@@ -1,18 +1,14 @@
-=== 1. Valid Login (200 OK) ===
-POST /api/v1/user/auth
-{"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJpYXQiOjE3OTY1NzA4NzIsImV4cCI6MTc5NjU3ODA3Mn0.EwssyQRfVg1TDxKb3_X-evkVqb3tuBVls_UxReK4HaM","type":"CUSTOMER"}
-
-=== 2. Authenticated User Profile (200 OK - leaks bcrypt password hash) ===
-GET /api/v1/user/1 (Authorization: Bearer <token>)
-HTTP/1.1 200 OK
-{"data":[{"user_id":1,"username":"Damia ","password":"$2b$10$YokmkCyfhNOjJzcjOim6IOMIqhGlev0s6oAJZpI3sLTDjzfduz9ve","fullname":"Damika Anupama","type":"CUSTOMER","gender":"MALE","dob":"2000-11-10T06:00:00.000Z","address":"Galle","email":"damikaanupama@gmail.com","contact_no":"0778233476"}]}
-
-=== 3. Missing Auth Header (401 Unauthorized) ===
-GET /api/v1/user/1 (no Authorization header)
-HTTP/1.1 401 Unauthorized
-{"message":"No authorization header provided","error":"MISSING_AUTH_HEADER"}
-
-=== 4. Unknown User on Auth (404 Not Found - user enumeration) ===
-POST /api/v1/user/auth (email: nonexistent_user_999@example.com)
-HTTP/1.1 404 Not Found
+=== 1A. User Enumeration: Unknown Email (404 Not Found) ===
+> POST http://127.0.0.1:3000/api/v1/user/auth HTTP/1.1
+> Host: 127.0.0.1:3000
+> User-Agent: curl/8.23.0
+> Accept: */*
+> Proxy-Connection: Keep-Alive
+> Content-Type: application/json
+> Content-Length: 70
+> 
+} [70 bytes data]
+* upload completely sent off: 70 bytes
+< HTTP/1.1 404 Not Found
+{ [53 bytes data]
 {"message":"User not found","error":"USER_NOT_FOUND"}
