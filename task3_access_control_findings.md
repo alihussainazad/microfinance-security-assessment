@@ -1,27 +1,28 @@
-# Task 3: Access Control & IDOR Assessment
+# Task 3: Access Control & IDOR Findings
 
-## 1. Scope & Method
-- **Authenticated Context:** `CUSTOMER` JWT (`user_id = 1`, `damikaanupama@gmail.com`) routed through Burp Suite (`127.0.0.1:8080`) to `http://127.0.0.1:3000/api/v1/*`.
-- **Evidence:** `evidence/task3_http_evidence.txt`.
+## Impact Ranking
 
-## 2. Findings
+1. **Rank #1 — IDOR on `GET /api/v1/transaction/pageDetails/:id` (Cross-Account Financial & Account Exposure):** Exposes account IDs, account/saving types, branch names, and balances across user IDs (`1..N`) to any authenticated user without ownership verification.
+2. **Rank #2 — IDOR on `GET /api/v1/user/:id` (Cross-User PII & Bcrypt Password Hash Exposure):** Allows any logged-in borrower to enumerate user IDs (`1..N`) and retrieve other users' profile details and bcrypt password hashes for offline cracking.
 
-### Finding 1 (High): IDOR on User Profile Retrieval (`GET /api/v1/user/:id`)
-- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to harvest every borrower and staff account's full PII (full name, email, phone number, address, DOB) and bcrypt password hash (confirmed with `borrower_a` `user_id = 39` pulling `borrower_b` `user_id = 40` with `200 OK`, as well as `ADMIN` `user_id = 2`). Returning the bcrypt hash turns an authorization bypass into an offline password-cracking target, enabling full account takeover.
-- **Root Cause:** `routes/user.router.js` passes `req.params.id` straight to `users.getById(req.params.id)` without comparing against `req.user_id` or checking privileged role membership.
+---
 
-### Finding 2 (High): IDOR on Account & Transaction Page Data (`GET /api/v1/transaction/pageDetails/:id`)
-- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to pull other users' account IDs, account/saving types, branch names, and balances (confirmed with `borrower_a` `user_id = 39` querying `/api/v1/transaction/pageDetails/2` for `200 OK` returning `account_id` `1000001` / balance `423057562.67` and `account_id` `1000025` / balance `53797024.12`).
-- **Root Cause:** `routes/transaction.router.js` passes `req.params.id` directly to `account.getByUserId(req.params.id)` without verifying ownership.
+## Finding 1 (Ranked #1): Cross-Account Financial & Account Exposure via IDOR
 
-### Finding 3 (High): Missing Role Restriction on Unapproved Loans (`GET /api/v1/loan/unapproved-loans`)
-- **Impact:** A standard `CUSTOMER` can view pending/unapproved loans for other customers (`customer_id` `7`, `13`, `15`).
-- **Root Cause:** `routes/loan.router.js` lacks role/authorization middleware restricting staff/manager operations.
+- **Endpoint:** `GET /api/v1/transaction/pageDetails/:id`
+- **Authorization / Ownership Check:** Missing (`Authorization: Bearer <JWT>` is validated, but `:id` is not checked against the authenticated user's `user_id` or role).
+- **Evidence & Ownership Proof:**
+  - Requesting `GET /api/v1/transaction/pageDetails/2` using `borrower_a`'s token (`user_id = 39`, `CUSTOMER`) returned `200 OK` with `account_id = 1000001` (`CURRENT`, `ORGANIZATION`, branch `Delong`, balance `423057562.67`) and `account_id = 1000025` (`SAVING`, `ORGANIZATION`, branch `Shanghudi`, balance `53797024.12`).
+  - Querying `bank.account` confirmed both `account_id = 1000001` and `account_id = 1000025` belong to `user_id = 2` (`agerlghyg0`, `type = ADMIN` in `bank.user`), not `borrower_a` (`user_id = 39`) or `borrower_b` (`user_id = 40`).
+- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to pull other users' account IDs, account/saving types, branch names, and balances without ownership checks.
 
-### Finding 4 (Medium-High): Missing Role Restriction on Manager Endpoints (`GET /api/v1/manager/:id`)
-- **Impact:** A `CUSTOMER` token can access manager lookup routes (`/api/v1/manager/2`).
-- **Root Cause:** `routes/manager.router.js` does not enforce role-based access control (`req.user_type` / database role check).
+---
 
-## 3. Remediation
-- Enforce object-level ownership checks (`Number(req.params.id) === req.user_id` or authorized role) on user, account, loan, and transaction routes.
-- Enforce role-based middleware on `/api/v1/manager/*`, `/api/v1/branch/*`, and staff loan workflows.
+## Finding 2 (Ranked #2): Cross-User PII & Bcrypt Password Hash Exposure via IDOR
+
+- **Endpoint:** `GET /api/v1/user/:id`
+- **Authorization / Ownership Check:** Missing (authenticates the bearer token, then queries/returns the requested `:id` record without verifying ownership or administrative privilege).
+- **Evidence:**
+  - Using `borrower_a`'s token (`user_id = 39`, `CUSTOMER`) to request `GET /api/v1/user/40` (`borrower_b`, `CUSTOMER`) returned `200 OK` with `borrower_b`'s full record (`user_id: 40`, `username: "borrower_b"`, `fullname: "Borrower B"`, `type: "CUSTOMER"`, `gender: "FEMALE"`, `dob: "1999-08-20T05:00:00.000Z"`, `address: "Kandy"`, `email: "borrower_b@example.com"`, `contact_no: "0722222222"`, and bcrypt password hash `$2b$10$ZWPwmOkw88QmdxfimnTLIOFbpN8/E1/v08dck7gF2BmwBRVoyGmQq`).
+  - Also verified against `user_id = 2` (`ADMIN`), returning `200 OK` with full account fields and bcrypt hash.
+- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to harvest every borrower and staff account's full PII (full name, email, phone number, address, DOB) and bcrypt password hash. Returning the bcrypt hash turns an authorization bypass into an offline password-cracking target, enabling full account takeover.
