@@ -7,7 +7,7 @@
 ## 2. Findings
 
 ### Finding 1 (High): IDOR on User Profile Retrieval (`GET /api/v1/user/:id`)
-- **Impact:** Any authenticated `CUSTOMER` can read arbitrary user records (confirmed across two newly registered `CUSTOMER` accounts—`borrower_a` `user_id = 39` querying `borrower_b` `user_id = 40` returned `200 OK`—as well as `user_id = 2`, an `ADMIN` account), exposing PII and credential data.
+- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to harvest every borrower and staff account's full PII (full name, email, phone number, address, DOB) and bcrypt password hash (confirmed with `borrower_a` `user_id = 39` pulling `borrower_b` `user_id = 40` with `200 OK`, as well as `ADMIN` `user_id = 2`). Returning the bcrypt hash turns an authorization bypass into an offline password-cracking target, enabling full account takeover.
 - **Root Cause:** `routes/user.router.js` passes `req.params.id` straight to `users.getById(req.params.id)` without comparing against `req.user_id` or checking privileged role membership.
 
 ### Finding 2 (High): IDOR on Account & Transaction Page Data (`GET /api/v1/transaction/pageDetails/:id`)
