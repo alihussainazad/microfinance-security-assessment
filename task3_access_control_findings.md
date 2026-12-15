@@ -7,7 +7,7 @@
 ## 2. Findings
 
 ### Finding 1 (High): IDOR on User Profile Retrieval (`GET /api/v1/user/:id`)
-- **Impact:** Any authenticated `CUSTOMER` can read arbitrary user records (`user_id = 2`, an `ADMIN` account), exposing PII and credential data.
+- **Impact:** Any authenticated `CUSTOMER` can read arbitrary user records (confirmed across two newly registered `CUSTOMER` accounts—`borrower_a` `user_id = 39` querying `borrower_b` `user_id = 40` returned `200 OK`—as well as `user_id = 2`, an `ADMIN` account), exposing PII and credential data.
 - **Root Cause:** `routes/user.router.js` passes `req.params.id` straight to `users.getById(req.params.id)` without comparing against `req.user_id` or checking privileged role membership.
 
 ### Finding 2 (High): IDOR on Account & Transaction Page Data (`GET /api/v1/transaction/pageDetails/:id`)
