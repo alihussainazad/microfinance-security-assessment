@@ -11,7 +11,7 @@
 - **Root Cause:** `routes/user.router.js` passes `req.params.id` straight to `users.getById(req.params.id)` without comparing against `req.user_id` or checking privileged role membership.
 
 ### Finding 2 (High): IDOR on Account & Transaction Page Data (`GET /api/v1/transaction/pageDetails/:id`)
-- **Impact:** Requesting `/api/v1/transaction/pageDetails/2` with a `user_id = 1` token returned `200 OK` with account IDs, branch names, account types, and balances (`423057562.67` and `53797024.12`).
+- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to pull other users' account IDs, account/saving types, branch names, and balances (confirmed with `borrower_a` `user_id = 39` querying `/api/v1/transaction/pageDetails/2` for `200 OK` returning `account_id` `1000001` / balance `423057562.67` and `account_id` `1000025` / balance `53797024.12`).
 - **Root Cause:** `routes/transaction.router.js` passes `req.params.id` directly to `account.getByUserId(req.params.id)` without verifying ownership.
 
 ### Finding 3 (High): Missing Role Restriction on Unapproved Loans (`GET /api/v1/loan/unapproved-loans`)
