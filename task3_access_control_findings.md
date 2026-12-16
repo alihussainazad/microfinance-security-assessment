@@ -3,7 +3,7 @@
 ## Impact Ranking
 
 1. **Rank #1 — IDOR on `GET /api/v1/transaction/pageDetails/:id` (Cross-Account Financial & Account Exposure):** Exposes account IDs, account/saving types, branch names, and balances across user IDs (`1..N`) to any authenticated user without ownership verification.
-2. **Rank #2 — IDOR on `GET /api/v1/user/:id` (Cross-User PII & Bcrypt Password Hash Exposure):** Allows any logged-in borrower to enumerate user IDs (`1..N`) and retrieve other users' profile details and bcrypt password hashes for offline cracking.
+2. **Rank #2 — IDOR on `GET /api/v1/user/:id` (Cross-User PII & Password/Hash Exposure):** Allows any logged-in user to enumerate user IDs (`1..N`) and retrieve other users' profile details, including plaintext passwords such as `"Abigail"` for `ADMIN` `user_id = 2` and bcrypt hashes on other accounts.
 
 Ranked #1 ahead of #2 because exposing live account balances and account identifiers across users—including an `ADMIN` account (`user_id = 2`)—presents immediate financial exposure without requiring offline password cracking first.
 
@@ -21,12 +21,12 @@ Ranked #1 ahead of #2 because exposing live account balances and account identif
 
 ---
 
-## Finding 2 (Ranked #2): Cross-User PII & Bcrypt Password Hash Exposure via IDOR
+## Finding 2 (Ranked #2): Cross-User PII & Password/Hash Exposure via IDOR
 
 - **Endpoint:** `GET /api/v1/user/:id`
 - **Authorization / Ownership Check:** Missing (authenticates the bearer token, then queries/returns the requested `:id` record without verifying ownership or administrative privilege).
 - **Evidence:**
-  - Using `borrower_a`'s token (`user_id = 39`, `CUSTOMER`) to request `GET /api/v1/user/40` (`borrower_b`, `CUSTOMER`) returned `200 OK` with `borrower_b`'s full record (`user_id: 40`, `username: "borrower_b"`, `fullname: "Borrower B"`, `type: "CUSTOMER"`, `gender: "FEMALE"`, `dob: "1999-08-20T05:00:00.000Z"`, `address: "Kandy"`, `email: "borrower_b@example.com"`, `contact_no: "0722222222"`, and bcrypt password hash `$2b$10$ZWPwmOkw88QmdxfimnTLIOFbpN8/E1/v08dck7gF2BmwBRVoyGmQq`).
-  - Also verified against `user_id = 2` (`ADMIN`), returning `200 OK` with full account fields and bcrypt hash.
-- **Evidence Log Reference:** See `evidence/task3_http_evidence.txt` under `ADDENDUM: Two-Borrower Cross-Account IDOR Verification (Borrower A -> Borrower B)` (`GET /api/v1/user/40` with `borrower_a` token `user_id = 39` -> `200 OK` and Borrower B response body) and the `GET /api/v1/user/:id` request/response log for `user_id = 2`.
-- **Impact:** Any logged-in borrower can walk sequential user IDs `1..N` to harvest every borrower and staff account's full PII (full name, email, phone number, address, DOB) and bcrypt password hash. Returning the bcrypt hash turns an authorization bypass into an offline password-cracking target, enabling full account takeover.
+  - Requesting `GET /api/v1/user/2` (`agerlghyg0`, `ADMIN`) returned `200 OK` with `"password":"Abigail"` (plaintext, not a bcrypt hash) along with `fullname: "Abigail Gerling"`, `gender: "MALE"`, `dob: "2022-11-09T06:00:00.000Z"`, `address: "2031 Welch Pass"`, `email: "agerling0@intel.com"`, and `contact_no: "2557996331"`.
+  - Using `borrower_a`'s token (`user_id = 39`, `CUSTOMER`) to request `GET /api/v1/user/40` (`borrower_b`, `CUSTOMER`) returned `200 OK` with `borrower_b`'s full record (`user_id: 40`, `username: "borrower_b"`, `fullname: "Borrower B"`, `type: "CUSTOMER"`, `gender: "FEMALE"`, `dob: "1999-08-20T05:00:00.000Z"`, `address: "Kandy"`, `email: "borrower_b@example.com"`, `contact_no: "0722222222"`, and bcrypt hash `$2b$10$ZWPwmOkw88QmdxfimnTLIOFbpN8/E1/v08dck7gF2BmwBRVoyGmQq`).
+- **Evidence Log Reference:** See `evidence/task3_http_evidence.txt` line 3 (`GET /api/v1/user/2` returning `"password":"Abigail"` for `agerlghyg0`) and under `ADDENDUM: Two-Borrower Cross-Account IDOR Verification (Borrower A -> Borrower B)` (`GET /api/v1/user/40` with `borrower_a` token `user_id = 39` -> `200 OK` and Borrower B response body).
+- **Impact:** Any logged-in user can walk sequential user IDs `1..N` to harvest other users' full PII (full name, email, phone number, address, DOB) as well as exposed password values—including plaintext `"Abigail"` on `user_id = 2` (`ADMIN`) and bcrypt hashes on other accounts—enabling direct or offline account takeover.
