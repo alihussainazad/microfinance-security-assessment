@@ -1,14 +1,28 @@
-=== 1. Own Account Lookup (user_id=1 -> /api/v1/transaction/pageDetails/1) ===
-{"data":[{"account_id":1000000,"saving_type":"CURRENT","branch_name":"Shanghudi","amount":"805201666.54","account_type":"ORGANIZATION"},{"account_id":1000024,"saving_type":"SAVING","branch_name":"Socos","amount":"1761054899.11","account_type":"ORGANIZATION"}]}
-
-=== 2. Overdraft Transfer Attempt (POST /api/v1/transaction/transfer, amount=900000000) ===
+=== POST /api/v1/loan/online (JWT user_id=1) ===
 HTTP/1.1 500 Internal Server Error
-{"message":"Failed to process transfer","error":"SERVER_ERROR"}
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4200
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 78
+ETag: W/"4e-CK4IoeEQQl6mKd9+WoxpZJlN7IA"
+Date: Tue, 22 Dec 2026 16:35:26 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
 
-=== 3. Post-Probe Balance Check (/api/v1/transaction/pageDetails/1) ===
-{"data":[{"account_id":1000000,"saving_type":"CURRENT","branch_name":"Shanghudi","amount":"805201666.54","account_type":"ORGANIZATION"},{"account_id":1000024,"saving_type":"SAVING","branch_name":"Socos","amount":"1761054899.11","account_type":"ORGANIZATION"}]}
-
-=== Task 4 - Input/Error Handling Candidate (Not SQLi) ===
-POST /api/v1/transaction/transfer (amount=900000000)
+{"message":"Failed to process online loan application","error":"SERVER_ERROR"}Note: fixed_deposit table starts at fd_id=20000; prior 500 may reflect missing/mismatched fixture ID rather than confirmed injection.
+=== POST /api/v1/loan/online (JWT user_id=1, fd_id=20000) ===
 HTTP/1.1 500 Internal Server Error
-{"message":"Failed to process transfer","error":"SERVER_ERROR"}
+X-Powered-By: Express
+Access-Control-Allow-Origin: http://localhost:4200
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Content-Type: application/json; charset=utf-8
+Content-Length: 78
+ETag: W/"4e-CK4IoeEQQl6mKd9+WoxpZJlN7IA"
+Date: Tue, 22 Dec 2026 16:37:13 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"message":"Failed to process online loan application","error":"SERVER_ERROR"}
