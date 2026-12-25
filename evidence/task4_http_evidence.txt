@@ -1,4 +1,5 @@
-=== POST /api/v1/loan/online (JWT user_id=1) ===
+=== POST /api/v1/loan/online (JWT user_id=1) - SQLi probe: amount="5000'" ===
+Request payload: {"amount":"5000'"}
 HTTP/1.1 500 Internal Server Error
 X-Powered-By: Express
 Access-Control-Allow-Origin: http://localhost:4200
@@ -11,8 +12,11 @@ Date: Tue, 22 Dec 2026 16:35:26 GMT
 Connection: keep-alive
 Keep-Alive: timeout=5
 
-{"message":"Failed to process online loan application","error":"SERVER_ERROR"}Note: fixed_deposit table starts at fd_id=20000; prior 500 may reflect missing/mismatched fixture ID rather than confirmed injection.
-=== POST /api/v1/loan/online (JWT user_id=1, fd_id=20000) ===
+{"message":"Failed to process online loan application","error":"SERVER_ERROR"}
+Note: fixed_deposit table starts at fd_id=20000; prior 500 may reflect missing/mismatched fixture ID rather than confirmed injection.
+
+=== POST /api/v1/loan/online (JWT user_id=1, fd_id=20000) - Clean control: amount="5000" ===
+Request payload: {"amount":"5000"}
 HTTP/1.1 500 Internal Server Error
 X-Powered-By: Express
 Access-Control-Allow-Origin: http://localhost:4200
@@ -26,3 +30,4 @@ Connection: keep-alive
 Keep-Alive: timeout=5
 
 {"message":"Failed to process online loan application","error":"SERVER_ERROR"}
+
