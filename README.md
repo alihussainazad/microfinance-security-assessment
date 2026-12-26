@@ -19,3 +19,7 @@
 - Server Startup & Isolation: Updated index.js (line 159) to bind exclusively to 127.0.0.1 on port 3000, started the backend server, and verified the loopback socket bind.
 - Loopback Evidence Command (evidence/curl_localhost.txt): curl -i http://127.0.0.1:3000/ > evidence/curl_localhost.txt
 - Interface IP Refusal Command (evidence/curl_vm_ip_refused.txt): curl -v http://192.168.18.211:3000/ > evidence/curl_vm_ip_refused.txt 2>&1
+
+## Task 5 Deliverables
+- [Remediation Plan](./REMEDIATION_PLAN.md)
+- [Incident Response Runbook](./RUNBOOK.md)
