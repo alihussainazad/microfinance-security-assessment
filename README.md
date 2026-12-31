@@ -23,3 +23,7 @@
 ## Task 5 Deliverables
 - [Remediation Plan](./REMEDIATION_PLAN.md)
 - [Incident Response Runbook](./RUNBOOK.md)
+
+## Closing Note
+
+This assessment covers `Bank-Transaction-And-Loan-Processing-System-Backend` across auth/session handling, access control, and input/error handling (7 findings: **3 High, 3 Medium, 1 Low**). Top risks: logged-out or pre-reset tokens remain valid, and loans can be created and auto-approved without amount bounds. See `REMEDIATION_PLAN.md` for finding severities and developer fixes.
