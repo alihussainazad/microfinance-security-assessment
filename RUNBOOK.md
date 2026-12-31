@@ -11,6 +11,6 @@
 - Preserve database audit/transaction rows needed for forensics without altering production schemas mid-incident.
 
 ## 3. Communication
-- Escalate immediately to security lead and backend owner on confirmed auth bypass, data exfiltration, or active injection/RCE.
+- Escalate immediately to the client's designated Security Lead (on-call security contact) and Backend Owner (service maintainer on the repo) on confirmed auth bypass, data exfiltration, or active injection/RCE; replace with named contacts in the private incident ticket.
 - Post status updates every 30 minutes during active containment and every 2 hours during monitoring.
-- Hand off a concise timeline (UTC/PKT), affected endpoints, mitigation applied, and open follow-ups at shift change.
+- Hand off a concise timeline logged in UTC (with PKT offset noted as UTC+5), affected endpoints, mitigation applied, and open follow-ups at each 8-hour on-call handoff (rotating between primary and backup on-call engineers).
